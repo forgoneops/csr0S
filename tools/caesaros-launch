@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Starts the app and keeps what it prints in ~/.local/state/caesaros/shell.log (kept to the last 5 MB), so a freeze or a crash leaves a trace to read.
+set -u
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; LOGDIR="${XDG_STATE_HOME:-$HOME/.local/state}/caesaros"; LOG="$LOGDIR/shell.log"
+mkdir -p "$LOGDIR"
+[ -f "$LOG" ] && [ "$(stat -c %s "$LOG")" -gt 5242880 ] && mv -f "$LOG" "$LOG.1"
+echo "== $(date -u +%FT%TZ) start (pid $$)" >> "$LOG"
+"$DIR/caesaros-shell" "$@" >> "$LOG" 2>&1
+code=$?
+echo "== $(date -u +%FT%TZ) exit code $code" >> "$LOG"
+exit $code

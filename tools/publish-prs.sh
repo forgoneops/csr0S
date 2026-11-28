@@ -37,7 +37,10 @@ for t in "${TARGETS[@]}"; do
   author commit -q -m "$TITLE"
   git push -q -f origin "$BR"
   PR="$(gh pr list -R "$OWNER/$r" --head "$BR" --json number -q '.[0].number' || true)"
-  if [ -z "$PR" ]; then gh pr create -R "$OWNER/$r" --base main --head "$BR" --title "$TITLE" --body "Clean export of the working line at $SHA. Gates ran in the working repo (tests, typecheck, leak-check). Nothing private in it." ; fi
+  BODY="Clean export of the working line at $SHA. Gates ran in the working repo (tests, typecheck, leak-check). Nothing private in it."
+  # an open PR keeps its old title and body otherwise, and the warden would check the commit the PR was first opened for
+  if [ -n "$PR" ]; then gh pr edit "$PR" -R "$OWNER/$r" --title "$TITLE" --body "$BODY" >/dev/null; fi
+  if [ -z "$PR" ]; then gh pr create -R "$OWNER/$r" --base main --head "$BR" --title "$TITLE" --body "$BODY" ; fi
   git checkout -q main
 done
 rm -rf "$EXP"

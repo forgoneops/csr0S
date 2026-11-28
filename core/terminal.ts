@@ -105,6 +105,8 @@ export type TerminalDeps = {
   parkMs?: number;
   /** where the last lines of every session are saved so they survive a restart (private, 0600) */
   dir?: string;
+  /** what a new session shows before the shell speaks (the server sets it; none in tests) */
+  banner?: (cols: number, rows: number, lang: unknown) => string;
 };
 
 type Session = {
@@ -138,6 +140,8 @@ export class TerminalSessions {
   private readonly sessions = new Map<string, Session>();
   constructor(private readonly deps: TerminalDeps = {}) {}
 
+  setBanner(banner: TerminalDeps["banner"]): void { this.deps.banner = banner; }
+
   private now(): number { return this.deps.now?.() ?? Date.now(); }
   private write(row: AuditRow): void { (this.deps.audit ?? record)(row); }
   idle(): number { return this.deps.idleMs ?? Number(process.env.CAESAROS_TERMINAL_IDLE_MS ?? DEFAULT_IDLE_MS); }
@@ -155,7 +159,7 @@ export class TerminalSessions {
 
   /** Open a session and write its audit row BEFORE the shell starts. If the row cannot be written,
    *  no shell is started: a session that cannot be recorded is not opened (the audit contract). */
-  create(opts: { cols?: unknown; rows?: unknown; recover?: unknown } = {}): { id: string; cols: number; rows: number; idleMs: number } {
+  create(opts: { cols?: unknown; rows?: unknown; recover?: unknown; lang?: unknown } = {}): { id: string; cols: number; rows: number; idleMs: number } {
     if (this.sessions.size >= this.max()) throw new TerminalError(429, "the terminal already has as many sessions as it allows");
     const cols = clamp(opts.cols, MIN_COLS, MAX_COLS, 80);
     const rows = clamp(opts.rows, MIN_ROWS, MAX_ROWS, 24);
@@ -164,6 +168,8 @@ export class TerminalSessions {
     const session: Session = { id, cols, rows, createdAt: this.now(), lastSeen: this.now(), pty: undefined as unknown as PtyHandle, socket: null, backlog: [], backlogBytes: 0, closed: false, parkedUntil: null, lines: [], partial: "", decoder: new TextDecoder(), dirty: false };
     const old = typeof opts.recover === "string" ? this.readHistory(opts.recover) : null;
     if (old) this.seed(session, old.text);
+    // shown once, kept out of the saved history so a restore does not stack old logos
+    if (this.deps.banner) { const bytes = new TextEncoder().encode(this.deps.banner(cols, rows, opts.lang)); session.backlog.push(bytes); session.backlogBytes += bytes.byteLength; }
     const pty = this.deps.create ?? spawnPty;
     try {
       session.pty = pty({

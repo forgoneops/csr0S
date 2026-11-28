@@ -185,3 +185,20 @@ html[data-motion=off] .route-sw,html[data-motion=off] .route-sw *,html[data-moti
 #gw-root .gw-live>*+*{margin-top:10px}
 /* Mail: the grid gap stacked on top of the header's own spacing (title to subtitle read 46px); the header sets its rhythm, the post strip keeps its own margin */
 .nx-view.ml{gap:0}.nx-view.ml>.ml-post{margin:14px 0 16px}
+
+/* queued messages, above the composer */
+.cx-queue{list-style:none;margin:0 0 6px;padding:6px 8px;display:grid;gap:4px;border:1px solid var(--line,#2a2c33);background:color-mix(in srgb,var(--surface-2,#1c1e23) 80%,transparent);clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
+.cx-queue li{display:flex;align-items:center;gap:8px;min-height:32px;font:500 12px var(--font-body,system-ui)}
+.cx-q-n{flex:none;font:600 10px var(--font-mono,monospace);letter-spacing:.14em;color:var(--muted,#9b968d)}
+.cx-q-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cx-q-t{text-align:left}
+.cx-queue .xf-cancel{margin-left:0;flex:none}
+
+/* model menu: collapsible lists per provider, a search field */
+.pk-search{width:100%;box-sizing:border-box;margin:0 0 6px;padding:9px 12px;min-height:36px;border:1px solid var(--line,#2a2c33);background:var(--surface,#15161a);color:var(--text,#ece8e0);font:500 13px var(--font-body,system-ui);border-radius:0;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px))}
+.pk-grp{border-top:1px solid color-mix(in srgb,var(--line,#2a2c33) 70%,transparent)}
+.pk-grp-h{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:0 12px;cursor:pointer;font:600 10px var(--font-mono,monospace);letter-spacing:.14em;text-transform:uppercase;color:var(--muted,#9b968d)}
+.pk-grp-h span{flex:1}.pk-grp-h small{opacity:.7}
+.pk-grp-h:hover,.pk-grp-h:focus-visible{color:var(--text,#ece8e0);background:color-mix(in srgb,var(--accent,#ff9a3c) 10%,transparent)}
+.pk-grp-b[hidden],.pk-grp[hidden]{display:none}
+.pk-pop [hidden]{display:none !important}

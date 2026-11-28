@@ -127,6 +127,7 @@ Environment variables, all optional:
 | `CAESAROS_PORT` | the port the core listens on | `4410` |
 | `CAESAROS_HOST` | the interface to bind: `0.0.0.0` for `tools/run-instance.sh` (the same workspace from any device on the tailnet/VPS/phone), `127.0.0.1` for the local desktop and bare `bun core/server.ts` | `127.0.0.1` |
 | `CAESAROS_DATA` | where settings, chats, notes and tasks live; inside the system temp folder it also makes a throwaway copy (below) | `data/` in this folder |
+| `CAESAROS_TERMINAL_BANNER` | `0`: a new terminal starts without the logo and the tool versions, and the version check never runs | on |
 | `CAESAROS_ISOLATED` | `1`: a throwaway copy that reads nothing about this computer; `0`: always discover | decided by `CAESAROS_DATA` |
 | `CAESAROS_OLLAMA_URL` | the local model server address | `http://127.0.0.1:11434` |
 | `HERMES_HOME` | where the Hermes profiles and skills are read from | `~/.hermes` |
