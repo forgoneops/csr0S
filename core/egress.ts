@@ -14,11 +14,13 @@ export function reachOf(host: string): Reach {
   return (/^[\d.]+$/.test(h) || /\.(local|ts\.net)$/.test(h)) && plainHttpOk(h) ? "your network" : "internet";
 }
 
-/** The services written into the core itself, each contacted only after a press. */
+/** The services written into the core itself, each contacted after a press, except the version check that says when. */
 export const ON_REQUEST: Destination[] = [
   { what: "Weather", host: "api.open-meteo.com", reach: "internet", when: "When you press Look up on Weather. Only the city name is sent." },
   { what: "Weather place search", host: "geocoding-api.open-meteo.com", reach: "internet", when: "When you press Look up on Weather." },
   { what: "News feeds", host: "the feed address you add", reach: "internet", when: "When you press Refresh on News. Private addresses are refused." },
+  { what: "Tool versions", host: "registry.npmjs.org", reach: "internet", when: "At start and when a terminal opens, at most every 6 hours. Only package names are sent. Not in Local only." },
+  { what: "Ollama releases", host: "api.github.com", reach: "internet", when: "At start and when a terminal opens, at most every 6 hours. Not in Local only." },
   { what: "Model downloads", host: "registry.ollama.ai", reach: "internet", when: "When you press Download. Ollama makes the connection." },
 ];
 
